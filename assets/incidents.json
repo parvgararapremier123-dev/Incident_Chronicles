@@ -1,0 +1,315 @@
+{
+  "seasons": [
+    {
+      "id": "s1",
+      "title": "SEASON 1: THE BASICS",
+      "description": "Learn to identify common exceptions and configuration errors.",
+      "difficulty": "Beginner",
+      "themeColor": "#3FB950",
+      "isLocked": 0
+    },
+    {
+      "id": "s2",
+      "title": "SEASON 2: MICROSERVICES",
+      "description": "Trace errors across multiple services using correlation IDs.",
+      "difficulty": "Intermediate",
+      "themeColor": "#D29922",
+      "isLocked": 1
+    }
+  ],
+  "tags": [
+    {"id": "tag_db", "name": "Database"},
+    {"id": "tag_config", "name": "Configuration"},
+    {"id": "tag_perf", "name": "Performance"},
+    {"id": "tag_null", "name": "Null Reference"},
+    {"id": "tag_api", "name": "API & Networking"}
+  ],
+  "badges": [
+    {
+      "id": "badge_log_explorer",
+      "name": "Log Explorer",
+      "description": "Examined over 1,000 logs.",
+      "icon": "🔍",
+      "skillCategory": "Monitoring",
+      "unlockCondition": "View 1,000 logs"
+    }
+  ],
+  "incidents": [
+    {
+      "id": "i1",
+      "title": "The Silent Failure",
+      "description": "Users report the checkout button is unresponsive. Metrics show a spike in 500 errors.",
+      "severity": "CRITICAL",
+      "seasonId": "s1",
+      "baseDifficulty": 1,
+      "sequenceOrder": 1,
+      "correctHypothesisId": "h1_null",
+      "correctFixId": "f1_null_check",
+      "tags": ["tag_null"],
+      "affectedServices": ["api-gateway", "cart-service", "auth-service"],
+      "criticalLogIds": ["i1_log_4", "i1_log_5"],
+      "configs": [
+        {
+          "id": "db_pool_size",
+          "name": "DB Connection Pool",
+          "currentValue": 20.0,
+          "min": 5.0,
+          "max": 100.0,
+          "optimalMin": 30.0,
+          "optimalMax": 60.0
+        },
+        {
+          "id": "cache_ttl",
+          "name": "Cache TTL (seconds)",
+          "currentValue": 300.0,
+          "min": 0.0,
+          "max": 3600.0,
+          "optimalMin": 60.0,
+          "optimalMax": 900.0
+        }
+      ],
+      "metrics": [
+        {"phase": "Before", "latencyMs": 45, "errorRate": 0.001},
+        {"phase": "During", "latencyMs": 80, "errorRate": 0.12},
+        {"phase": "After", "latencyMs": 48, "errorRate": 0.001}
+      ],
+      "logs": [
+        {"timestamp": "2026-05-03T10:00:00.100Z", "level": "INFO", "service": "api-gateway", "message": "Request received: POST /checkout", "correlationId": "c1"},
+        {"timestamp": "2026-05-03T10:00:00.150Z", "level": "INFO", "service": "auth-service", "message": "Validating session for user_42", "correlationId": "c1"},
+        {"timestamp": "2026-05-03T10:00:00.200Z", "level": "INFO", "service": "auth-service", "message": "Session validated. Scopes: [read, write]", "correlationId": "c1"},
+        {"timestamp": "2026-05-03T10:00:00.250Z", "level": "INFO", "service": "cart-service", "message": "Calculating totals for cart_99", "correlationId": "c1"},
+        {"timestamp": "2026-05-03T10:00:00.300Z", "level": "ERROR", "service": "cart-service", "message": "NullPointerException: Cannot read property 'items' of null at CartService.calculateTotal (CartService.ts:42)", "correlationId": "c1"},
+        {"timestamp": "2026-05-03T10:00:00.350Z", "level": "ERROR", "service": "api-gateway", "message": "Upstream service (cart-service) returned 500 Internal Server Error", "correlationId": "c1"},
+        {"timestamp": "2026-05-03T10:01:00.100Z", "level": "INFO", "service": "api-gateway", "message": "Request received: GET /health", "correlationId": "h-health-1"},
+        {"timestamp": "2026-05-03T10:01:00.120Z", "level": "INFO", "service": "api-gateway", "message": "Health check passed", "correlationId": "h-health-1"},
+        {"timestamp": "2026-05-03T10:02:00.100Z", "level": "INFO", "service": "api-gateway", "message": "Request received: POST /checkout", "correlationId": "c2"},
+        {"timestamp": "2026-05-03T10:02:00.150Z", "level": "INFO", "service": "auth-service", "message": "Validating session for user_88", "correlationId": "c2"},
+        {"timestamp": "2026-05-03T10:02:00.300Z", "level": "ERROR", "service": "cart-service", "message": "NullPointerException: Cannot read property 'items' of null at CartService.calculateTotal (CartService.ts:42)", "correlationId": "c2"}
+      ],
+      "hypotheses": [
+        {
+          "id": "h1_null",
+          "title": "Null Pointer Exception in Cart Service",
+          "description": "The cart service is trying to access properties of a null object during checkout.",
+          "fixes": [
+            {
+              "id": "f1_null_check",
+              "description": "Add a null check before accessing the 'items' property in CartService.",
+              "stabilizes": 1,
+              "isOptimal": 1,
+              "consequenceDescription": "The system stabilized and checkout operations resumed normally."
+            },
+            {
+              "id": "f1_null_revert",
+              "description": "Revert the recent deployment of CartService.",
+              "stabilizes": 1,
+              "isOptimal": 0,
+              "consequenceDescription": "The system stabilized, but you lost the 'Continuous Deployment' streak."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "i2",
+      "title": "The Great Slowdown",
+      "description": "P99 latency has spiked across the API gateway. Services are timing out.",
+      "severity": "HIGH",
+      "seasonId": "s1",
+      "baseDifficulty": 2,
+      "sequenceOrder": 2,
+      "correctHypothesisId": "h2_db",
+      "correctFixId": "f2_db_index",
+      "tags": ["tag_db", "tag_perf"],
+      "affectedServices": ["api-gateway", "db-proxy"],
+      "criticalLogIds": ["i2_log_1"],
+      "configs": [
+        {
+          "id": "db_max_connections",
+          "name": "Max DB Connections",
+          "currentValue": 100.0,
+          "min": 10.0,
+          "max": 500.0,
+          "optimalMin": 150.0,
+          "optimalMax": 300.0
+        },
+        {
+          "id": "slow_query_ms",
+          "name": "Slow Query Threshold (ms)",
+          "currentValue": 1000.0,
+          "min": 100.0,
+          "max": 5000.0,
+          "optimalMin": 200.0,
+          "optimalMax": 500.0
+        }
+      ],
+      "metrics": [
+        {"phase": "Before", "latencyMs": 150, "errorRate": 0.002},
+        {"phase": "During", "latencyMs": 5500, "errorRate": 0.05},
+        {"phase": "After", "latencyMs": 160, "errorRate": 0.002}
+      ],
+      "logs": [
+        {"timestamp": "2026-05-03T11:00:00Z", "level": "WARN", "service": "api-gateway", "message": "Request processed: GET /orders. Duration: 5500ms", "correlationId": "c2"},
+        {"timestamp": "2026-05-03T11:00:01Z", "level": "WARN", "service": "db-proxy", "message": "Slow query detected: SELECT * FROM orders WHERE status = 'pending'. Time: 5400ms", "correlationId": "c2"}
+      ],
+      "hypotheses": [
+        {
+          "id": "h2_db",
+          "title": "Database Missing Index",
+          "description": "A slow query on the orders table is blocking the database because it lacks an index.",
+          "fixes": [
+            {
+              "id": "f2_db_index",
+              "description": "Add an index on the 'status' column in the orders table.",
+              "stabilizes": 1,
+              "isOptimal": 1,
+              "consequenceDescription": "Latency dropped immediately. The DB is now efficient."
+            },
+            {
+              "id": "f2_db_scale",
+              "description": "Scale up the database instance.",
+              "stabilizes": 1,
+              "isOptimal": 0,
+              "consequenceDescription": "Latency stabilized, but infra costs increased by 40%. Not optimal."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "i3",
+      "title": "The Ghost Trace",
+      "description": "Inventory updates are intermittently failing with no errors in the gateway. Trace the request to find the black hole.",
+      "severity": "MEDIUM",
+      "seasonId": "s2",
+      "baseDifficulty": 3,
+      "sequenceOrder": 3,
+      "correctHypothesisId": "h3_inventory",
+      "correctFixId": "f3_retry",
+      "tags": ["tag_api", "tag_perf"],
+      "affectedServices": ["api-gateway", "inventory-service", "supplier-api"],
+      "criticalLogIds": ["i3_log_3"],
+      "configs": [
+        {
+          "id": "http_timeout",
+          "name": "Upstream Timeout (ms)",
+          "currentValue": 5000.0,
+          "min": 500.0,
+          "max": 10000.0,
+          "optimalMin": 1000.0,
+          "optimalMax": 2000.0
+        }
+      ],
+      "metrics": [
+        {"phase": "Before", "latencyMs": 200, "errorRate": 0.0},
+        {"phase": "During", "latencyMs": 450, "errorRate": 0.08},
+        {"phase": "After", "latencyMs": 210, "errorRate": 0.0}
+      ],
+      "logs": [
+        {"timestamp": "2026-05-03T12:00:00Z", "level": "INFO", "service": "api-gateway", "message": "POST /inventory/sync", "correlationId": "t3_1"},
+        {"timestamp": "2026-05-03T12:00:00.100Z", "level": "INFO", "service": "inventory-service", "message": "Calling supplier-api...", "correlationId": "t3_1"},
+        {"timestamp": "2026-05-03T12:00:05.100Z", "level": "WARN", "service": "inventory-service", "message": "Supplier API timed out after 5000ms. Returning empty success.", "correlationId": "t3_1"},
+        {"timestamp": "2026-05-03T12:00:05.110Z", "level": "INFO", "service": "api-gateway", "message": "Request finished. Status: 200 OK", "correlationId": "t3_1"}
+      ],
+      "hypotheses": [
+        {
+          "id": "h3_inventory",
+          "title": "Silent Timeout in Inventory Service",
+          "description": "The inventory service times out on the supplier API but incorrectly returns 200 OK with no data.",
+          "fixes": [
+            {
+              "id": "f3_retry",
+              "description": "Implement exponential backoff retry and return 503 on final failure.",
+              "stabilizes": 1,
+              "isOptimal": 1,
+              "consequenceDescription": "Intermittent failures resolved. Observability now reflects actual state."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "i4",
+      "title": "The Double Spend",
+      "description": "A user was charged twice for a single order. Investigating the payment gateway race condition.",
+      "severity": "CRITICAL",
+      "seasonId": "s2",
+      "baseDifficulty": 4,
+      "sequenceOrder": 4,
+      "correctHypothesisId": "h4_race",
+      "correctFixId": "f4_idempotency",
+      "tags": ["tag_null", "tag_db"],
+      "affectedServices": ["payment-gateway", "ledger-db"],
+      "criticalLogIds": ["i4_log_1", "i4_log_2"],
+      "configs": [],
+      "metrics": [
+        {"phase": "Before", "latencyMs": 300, "errorRate": 0.0},
+        {"phase": "During", "latencyMs": 310, "errorRate": 0.0},
+        {"phase": "After", "latencyMs": 300, "errorRate": 0.0}
+      ],
+      "logs": [
+        {"timestamp": "2026-05-03T13:00:00.001Z", "level": "INFO", "service": "payment-gateway", "message": "Processing payment for order_abc", "correlationId": "req_1"},
+        {"timestamp": "2026-05-03T13:00:00.002Z", "level": "INFO", "service": "payment-gateway", "message": "Processing payment for order_abc", "correlationId": "req_2"},
+        {"timestamp": "2026-05-03T13:00:00.050Z", "level": "INFO", "service": "ledger-db", "message": "INSERT INTO transactions (order_id, amount) VALUES ('order_abc', 49.99)", "correlationId": "req_1"},
+        {"timestamp": "2026-05-03T13:00:00.051Z", "level": "INFO", "service": "ledger-db", "message": "INSERT INTO transactions (order_id, amount) VALUES ('order_abc', 49.99)", "correlationId": "req_2"}
+      ],
+      "hypotheses": [
+        {
+          "id": "h4_race",
+          "title": "Missing Idempotency Key",
+          "description": "Two identical requests were processed concurrently because the API lacks idempotency protection.",
+          "fixes": [
+            {
+              "id": "f4_idempotency",
+              "description": "Implement Idempotency-Key header and unique constraint on ledger.",
+              "stabilizes": 1,
+              "isOptimal": 1,
+              "consequenceDescription": "Double charges prevented. System is now safe for retry-heavy clients."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "i5",
+      "title": "The Data Leak",
+      "description": "Security monitors detected an unusual egress spike. A compromised supplier API might be exfiltrating customer PII.",
+      "severity": "CRITICAL",
+      "seasonId": "s2",
+      "baseDifficulty": 5,
+      "sequenceOrder": 5,
+      "correctHypothesisId": "h5_sec",
+      "correctFixId": "f5_waf",
+      "tags": ["tag_null", "tag_api"],
+      "affectedServices": ["api-gateway", "customer-service", "external-supplier"],
+      "criticalLogIds": ["i5_log_2"],
+      "configs": [],
+      "metrics": [
+        {"phase": "Before", "latencyMs": 100, "errorRate": 0.0},
+        {"phase": "During", "latencyMs": 110, "errorRate": 0.0},
+        {"phase": "After", "latencyMs": 105, "errorRate": 0.0}
+      ],
+      "logs": [
+        {"timestamp": "2026-05-03T14:00:00Z", "level": "INFO", "service": "api-gateway", "message": "Egress spike detected: 1.2GB/s to external-supplier.io", "correlationId": "sec_1"},
+        {"timestamp": "2026-05-03T14:00:01Z", "level": "WARN", "service": "customer-service", "message": "Batch PII dump initiated by supplier-service-token", "correlationId": "sec_1"},
+        {"timestamp": "2026-05-03T14:00:02Z", "level": "INFO", "service": "external-supplier", "message": "POST /sink/data - Payload size: 500MB", "correlationId": "sec_1"}
+      ],
+      "hypotheses": [
+        {
+          "id": "h5_sec",
+          "title": "Compromised External Token",
+          "description": "An attacker is using a valid but compromised supplier token to scrape customer data.",
+          "fixes": [
+            {
+              "id": "f5_waf",
+              "description": "Revoke compromised token and implement strict egress rate limiting on WAF.",
+              "stabilizes": 1,
+              "isOptimal": 1,
+              "consequenceDescription": "Data leak plugged. Tokens rotated. Legal team notified."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
