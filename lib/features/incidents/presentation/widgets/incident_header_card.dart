@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../shared/theme/app_theme.dart';
+import '../../../../shared/widgets/glass.dart';
 import '../../../seasons/data/models/incident.dart';
 import '../../providers/role_provider.dart';
 
@@ -19,14 +20,12 @@ class IncidentHeaderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return GlassCard(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: severityColor.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: severityColor.withValues(alpha: 0.3)),
-      ),
+      borderRadius: 12,
+      accent: severityColor,
+      highlight: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -4,13 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../../../shared/theme/app_theme.dart';
+import '../../../shared/widgets/glass.dart';
 import '../../seasons/providers/season_providers.dart';
 import '../../seasons/data/models/incident.dart';
 import '../../profile/providers/profile_providers.dart';
 import '../../profile/data/models/user_mastery.dart';
 import '../providers/timer_provider.dart';
 import '../providers/role_provider.dart';
-import '../providers/pager_provider.dart';
 import '../providers/metrics_provider.dart';
 import 'widgets/metrics_chart.dart';
 import 'widgets/evidence_panel.dart';
@@ -76,8 +76,9 @@ class IncidentDashboardScreen extends ConsumerWidget {
     final currentRole = ref.watch(currentRoleProvider) ?? Role.backend;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(title.toUpperCase()),
+      backgroundColor: Colors.transparent,
+      appBar: glassAppBar(
+        title: title.toUpperCase(),
         actions: [
           Center(
             child: Padding(

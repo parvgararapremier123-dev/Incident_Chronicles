@@ -6,8 +6,10 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'core/database/database_provider.dart';
 import 'shared/theme/app_theme.dart';
+import 'shared/widgets/glass.dart';
 import 'features/seasons/presentation/season_selector_screen.dart';
 import 'features/profile/presentation/profile_screen.dart';
+import 'features/leaderboard/presentation/leaderboard_screen.dart';
 import 'features/incidents/presentation/incident_dashboard_screen.dart';
 import 'features/incidents/presentation/role_selection_screen.dart';
 import 'features/incidents/presentation/post_mortem_screen.dart';
@@ -80,6 +82,12 @@ final GoRouter _router = GoRouter(
       path: '/profile',
       builder: (BuildContext context, GoRouterState state) {
         return const ProfileScreen();
+      },
+    ),
+    GoRoute(
+      path: '/leaderboard',
+      builder: (BuildContext context, GoRouterState state) {
+        return const LeaderboardScreen();
       },
     ),
     GoRoute(
@@ -172,6 +180,8 @@ class IncidentChroniclesApp extends ConsumerWidget {
           theme: AppTheme.darkTheme,
           debugShowCheckedModeBanner: false,
           routerConfig: _router,
+          // Ambient frosted-glass backdrop behind every route.
+          builder: (context, child) => GlassBackground(child: child ?? const SizedBox.shrink()),
         );
       },
       loading: () => MaterialApp(

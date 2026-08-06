@@ -33,11 +33,21 @@ class ContentLoader {
         'description': incident['description'],
         'severity': incident['severity'],
         'seasonId': incident['seasonId'],
+        'skillCategory': incident['skillCategory'],
         'baseDifficulty': incident['baseDifficulty'],
         'sequenceOrder': incident['sequenceOrder'],
+        'averageTimeSeconds': incident['averageTimeSeconds'],
+        'timeThreshold': incident['timeThreshold'],
+        'isBoss': incident['isBoss'] ?? 0,
         'status': 'open',
         'correctHypothesisId': incident['correctHypothesisId'],
         'correctFixId': incident['correctFixId'],
+        // These structured fields have no dedicated columns; persist them as
+        // JSON so the repository can rehydrate the full Incident (infra configs,
+        // critical evidence logs, affected services) for the dashboard/engine.
+        'affectedServices': json.encode(incident['affectedServices'] ?? []),
+        'criticalLogIds': json.encode(incident['criticalLogIds'] ?? []),
+        'configs': json.encode(incident['configs'] ?? []),
       }, conflictAlgorithm: ConflictAlgorithm.replace);
 
       // Insert Incident Metrics

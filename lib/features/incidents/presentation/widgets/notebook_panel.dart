@@ -5,7 +5,6 @@ import '../../../../shared/theme/app_theme.dart';
 import '../../providers/note_providers.dart';
 import '../../data/models/note.dart';
 import '../../../logs/providers/log_providers.dart';
-import '../../../logs/data/models/log_entry.dart';
 
 class NotebookPanel extends ConsumerStatefulWidget {
   final String incidentId;

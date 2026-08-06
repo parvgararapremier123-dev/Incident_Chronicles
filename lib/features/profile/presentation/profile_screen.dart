@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:fl_chart/fl_chart.dart';
+import 'package:go_router/go_router.dart';
 import '../../../shared/theme/app_theme.dart';
+import '../../../shared/widgets/glass.dart';
 import '../providers/profile_providers.dart';
 import 'widgets/xp_bar.dart';
 import 'widgets/badge_item.dart';
@@ -23,11 +24,16 @@ class ProfileScreen extends ConsumerWidget {
     final masteryAsync = ref.watch(userMasteryProvider(userId));
 
     return Scaffold(
-      backgroundColor: AppTheme.background,
-      appBar: AppBar(
-        title: const Text('INVESTIGATOR PROFILE'),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
+      backgroundColor: Colors.transparent,
+      appBar: glassAppBar(
+        title: 'INVESTIGATOR PROFILE',
+        actions: [
+          IconButton(
+            tooltip: 'Global Leaderboard',
+            icon: const Icon(Icons.leaderboard_outlined),
+            onPressed: () => context.push('/leaderboard'),
+          ),
+        ],
       ),
       body: RefreshIndicator(
         onRefresh: () async {
@@ -184,13 +190,9 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   Widget _buildStatCard(String title, String value, IconData icon) {
-    return Container(
+    return GlassCard(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.border),
-      ),
+      borderRadius: 12,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -249,13 +251,10 @@ class ProfileScreen extends ConsumerWidget {
               (stats['avgPinned'] ?? 0) * 5.0
             ).clamp(0, 100).toDouble();
 
-            return Container(
+            return GlassCard(
               padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: AppTheme.surface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppTheme.border),
-              ),
+              borderRadius: 12,
+              accent: AppTheme.primary,
               child: Column(
                 children: [
                   ReadinessRadarChart(stats: stats),
@@ -298,15 +297,11 @@ class ProfileScreen extends ConsumerWidget {
         badgesAsync.when(
           data: (badges) {
             if (badges.isEmpty) {
-              return Container(
+              return const GlassCard(
                 width: double.infinity,
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: AppTheme.surface,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppTheme.border),
-                ),
-                child: const Center(child: Text('No badges available.')),
+                padding: EdgeInsets.all(24),
+                borderRadius: 12,
+                child: Center(child: Text('No badges available.')),
               );
             }
             return GridView.builder(
@@ -349,31 +344,25 @@ class ProfileScreen extends ConsumerWidget {
         masteryAsync.when(
           data: (masteryList) {
             if (masteryList.isEmpty) {
-              return Container(
+              return const GlassCard(
                 width: double.infinity,
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: AppTheme.surface,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppTheme.border),
-                ),
-                child: const Center(child: Text('Solve incidents to build your mastery.', style: TextStyle(color: AppTheme.textMuted))),
+                padding: EdgeInsets.all(24),
+                borderRadius: 12,
+                child: Center(child: Text('Solve incidents to build your mastery.', style: TextStyle(color: AppTheme.textMuted))),
               );
             }
-            return Container(
+            return GlassCard(
               padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: AppTheme.surface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppTheme.border),
-              ),
+              borderRadius: 12,
               child: Column(
                 children: masteryList.map((m) {
                   final accuracy = m.accuracyPercentage;
                   Color barColor = AppTheme.error;
                   if (accuracy >= 80) {
                     barColor = AppTheme.success;
-                  } else if (accuracy >= 50) barColor = AppTheme.warning;
+                  } else if (accuracy >= 50) {
+                    barColor = AppTheme.warning;
+                  }
 
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 12.0),

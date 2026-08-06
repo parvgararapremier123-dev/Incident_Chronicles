@@ -8,7 +8,9 @@ plugins {
 android {
     namespace = "com.example.incident_chronicles"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    // Pinned to satisfy the highest NDK required by plugins (sqflite_android,
+    // path_provider_android). NDK releases are backward compatible.
+    ndkVersion = "27.0.12077973"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

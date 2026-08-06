@@ -132,9 +132,9 @@ class TraceVisualizerScreen extends ConsumerWidget {
   }
 
   Widget _buildArrow() {
-    return Container(
+    return const SizedBox(
       height: 40,
-      child: const Center(
+      child: Center(
         child: Icon(Icons.arrow_downward, color: AppTheme.border, size: 24),
       ),
     ).animate().fadeIn();

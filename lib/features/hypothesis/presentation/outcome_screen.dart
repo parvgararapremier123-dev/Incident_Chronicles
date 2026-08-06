@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../shared/theme/app_theme.dart';
+import '../../../shared/widgets/glass.dart';
 import '../domain/outcome_engine.dart';
 import '../../profile/providers/profile_providers.dart';
 import '../../incidents/providers/role_provider.dart';
@@ -141,13 +142,10 @@ class _OutcomeScreenState extends ConsumerState<OutcomeScreen> {
 
   Widget _buildMetricCard(String label, String value, String description, IconData icon) {
     return Expanded(
-      child: Container(
+      child: GlassCard(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: AppTheme.surfaceElevated,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: AppTheme.border),
-        ),
+        borderRadius: 8,
+        blur: 10,
         child: Column(
           children: [
             Icon(icon, size: 16, color: AppTheme.primary),
@@ -166,8 +164,9 @@ class _OutcomeScreenState extends ConsumerState<OutcomeScreen> {
     final isSuccess = widget.result.status == 'Success';
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('INCIDENT OUTCOME'),
+      backgroundColor: Colors.transparent,
+      appBar: glassAppBar(
+        title: 'INCIDENT OUTCOME',
         automaticallyImplyLeading: false,
       ),
       body: Center(
@@ -191,13 +190,10 @@ class _OutcomeScreenState extends ConsumerState<OutcomeScreen> {
                       ),
                     ).animate().fadeIn(delay: 200.ms),
                     const SizedBox(height: 16),
-                    Container(
+                    GlassCard(
                       padding: const EdgeInsets.all(24),
-                      decoration: BoxDecoration(
-                        color: AppTheme.surface,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppTheme.border),
-                      ),
+                      borderRadius: 12,
+                      accent: isSuccess ? AppTheme.success : AppTheme.error,
                       child: Column(
                         children: [
                           Text(

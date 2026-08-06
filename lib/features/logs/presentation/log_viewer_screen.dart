@@ -8,6 +8,7 @@ import 'widgets/terminal_overlay.dart';
 import '../../incidents/presentation/widgets/notebook_panel.dart';
 import '../../incidents/providers/timer_provider.dart';
 import '../../../shared/theme/app_theme.dart';
+import '../../../shared/widgets/glass.dart';
 
 class LogViewerScreen extends ConsumerStatefulWidget {
   final String incidentId;
@@ -103,8 +104,9 @@ class _LogViewerScreenState extends ConsumerState<LogViewerScreen> {
     final logsAsync = ref.watch(logsProvider(widget.incidentId));
 
     return Scaffold(
-        appBar: AppBar(
-          title: _isSearching
+        backgroundColor: Colors.transparent,
+        appBar: glassAppBar(
+          titleWidget: _isSearching
               ? TextField(
                   controller: _searchController,
                   focusNode: _searchFocusNode,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../../shared/theme/app_theme.dart';
+import '../../../shared/widgets/glass.dart';
 import '../providers/season_providers.dart';
 import '../providers/daily_challenge_provider.dart';
 import '../../profile/providers/profile_providers.dart';
@@ -23,8 +24,9 @@ class SeasonSelectorScreen extends ConsumerWidget {
       data: (seasons) {
         if (seasons.isEmpty) {
           return Scaffold(
-            appBar: AppBar(
-              title: const Text('INCIDENT CHRONICLES'),
+            backgroundColor: Colors.transparent,
+            appBar: glassAppBar(
+              title: 'INCIDENT CHRONICLES',
               actions: [
                 IconButton(
                   icon: const Icon(Icons.person_outline),
@@ -41,8 +43,9 @@ class SeasonSelectorScreen extends ConsumerWidget {
         return DefaultTabController(
           length: seasons.length,
           child: Scaffold(
-            appBar: AppBar(
-              title: const Text('INCIDENT CHRONICLES'),
+            backgroundColor: Colors.transparent,
+            appBar: glassAppBar(
+              title: 'INCIDENT CHRONICLES',
               actions: [
                 IconButton(
                   icon: const Icon(Icons.person_outline),
@@ -85,7 +88,7 @@ class SeasonSelectorScreen extends ConsumerWidget {
                                 }
                               },
                               backgroundColor: AppTheme.surfaceLight,
-                              selectedColor: AppTheme.primary.withOpacity(0.2),
+                              selectedColor: AppTheme.primary.withValues(alpha: 0.2),
                               checkmarkColor: AppTheme.primary,
                             ),
                           );

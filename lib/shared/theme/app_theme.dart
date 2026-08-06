@@ -17,8 +17,15 @@ class AppTheme {
   static const Color textSecondary = Color(0xFF8B949E);
   static const Color textMuted = Color(0xFF6E7681);
 
+  // Glassmorphism tokens. Frosted panels use translucent white over the
+  // ambient [GlassBackground] gradient (see shared/widgets/glass.dart).
+  static const Color glassTint = Color(0x14FFFFFF);   // ~8% white
+  static const Color glassBorder = Color(0x24FFFFFF); // ~14% white
+
   static ThemeData darkTheme = ThemeData.dark().copyWith(
-    scaffoldBackgroundColor: background,
+    // Transparent so the app-wide GlassBackground gradient shows through every
+    // screen; individual frosted surfaces are built with GlassCard.
+    scaffoldBackgroundColor: Colors.transparent,
     colorScheme: const ColorScheme.dark(
       primary: primary,
       secondary: warning,
@@ -28,8 +35,9 @@ class AppTheme {
       onSurface: textPrimary,
     ),
     appBarTheme: const AppBarTheme(
-      backgroundColor: background,
+      backgroundColor: Colors.transparent,
       elevation: 0,
+      scrolledUnderElevation: 0,
       centerTitle: false,
       titleTextStyle: TextStyle(
         fontSize: 20,

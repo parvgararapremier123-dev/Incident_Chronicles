@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:sqflite/sqflite.dart';
 import '../models/season.dart';
 import '../models/incident.dart';
@@ -25,7 +26,16 @@ class SeasonRepository {
           .toSet();
       
       final incidentTags = allTags.where((t) => tagIds.contains(t.id)).toList();
-      allIncidents.add(Incident.fromJson(incData, tags: incidentTags));
+
+      // Rehydrate the JSON-encoded structured columns so Incident.fromJson sees
+      // real lists/maps rather than encoded strings. Falls back gracefully for
+      // rows written before these columns existed.
+      final incMap = Map<String, dynamic>.from(incData);
+      incMap['affectedServices'] = _decodeList(incData['affectedServices']);
+      incMap['criticalLogIds'] = _decodeList(incData['criticalLogIds']);
+      incMap['configs'] = _decodeList(incData['configs']);
+
+      allIncidents.add(Incident.fromJson(incMap, tags: incidentTags));
     }
 
     // Sort all incidents by sequenceOrder
@@ -40,6 +50,17 @@ class SeasonRepository {
     }
     
     return seasons;
+  }
+
+  /// Decodes a JSON-array column into a `List`, tolerating null/empty/legacy rows.
+  List<dynamic> _decodeList(Object? raw) {
+    if (raw is! String || raw.isEmpty) return const [];
+    try {
+      final decoded = json.decode(raw);
+      return decoded is List ? decoded : const [];
+    } catch (_) {
+      return const [];
+    }
   }
 
   Future<List<Tag>> getAllTags() async {

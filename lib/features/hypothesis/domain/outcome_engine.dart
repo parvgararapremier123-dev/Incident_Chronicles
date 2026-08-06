@@ -69,7 +69,8 @@ class OutcomeEngine {
       infraScore = 100; // No configs to tune
     }
 
-    // 3. Core Logic
+    // 3. Core correctness — the headline score depends ONLY on the answer, so
+    //    it is fully predictable: the same choice always yields the same score.
     if (selectedFix == null) {
       status = 'Failure';
       feedback = 'No fix was applied. The system is still in a critical state.';
@@ -77,7 +78,7 @@ class OutcomeEngine {
       baseXP = 0;
     } else if (selectedHypothesisId != incident.correctHypothesisId) {
       status = 'Failure';
-      feedback = 'Incorrect root cause analysis. The fix applied was based on a flawed hypothesis, leaving the underlying issue unresolved.';
+      feedback = 'Incorrect root cause. The fix targeted the wrong problem, so the underlying issue is unresolved.';
       score = 33;
       baseXP = 20;
     } else if (selectedFix.stabilizes && selectedFix.isOptimal) {
@@ -85,10 +86,10 @@ class OutcomeEngine {
       feedback = selectedFix.consequenceDescription ?? 'Excellent work! You identified the root cause and applied the optimal fix.';
       score = 100;
       isOptimal = true;
-      bonusXP += 50; 
+      baseXP = 100;
     } else if (selectedFix.stabilizes) {
       status = 'Partial';
-      feedback = selectedFix.consequenceDescription ?? 'The system has stabilized, but the fix applied was sub-optimal.';
+      feedback = selectedFix.consequenceDescription ?? 'The system stabilized, but the fix you applied was sub-optimal.';
       score = 66;
       baseXP = 60;
     } else {
@@ -98,16 +99,13 @@ class OutcomeEngine {
       baseXP = 20;
     }
 
-    // Config penalty: if infra is sub-optimal, reduce score and XP
-    if (infraScore < 100 && status != 'Failure') {
-      score = (score * 0.8).floor();
-      baseXP = (baseXP * 0.8).floor();
-      feedback += ' However, your system configuration is not optimal, leading to efficiency loss.';
-    }
-
-    // Evidence bonus
-    if (evidenceScore >= 80 && score >= 66) {
-      bonusXP += 20;
+    // 4. Bonuses — these only ADD XP for good investigative habits; they never
+    //    reduce the correctness score. Evidence (pinning the critical logs) and
+    //    infra tuning are rewarded, not silently penalised.
+    if (status != 'Failure') {
+      if (isOptimal) bonusXP += 50; // chose the optimal fix
+      if (evidenceScore >= 80) bonusXP += 20; // pinned the critical evidence
+      if (infraScore >= 100) bonusXP += 20; // left the infra configured well
     }
 
     return OutcomeResult(
@@ -120,7 +118,7 @@ class OutcomeEngine {
       status: status,
       feedback: feedback,
       xpEarned: baseXP + bonusXP,
-      isOptimal: isOptimal && infraScore == 100,
+      isOptimal: isOptimal,
     );
   }
 }

@@ -41,6 +41,9 @@ class AppSchema {
       status TEXT DEFAULT 'open',
       correctHypothesisId TEXT,
       correctFixId TEXT,
+      affectedServices TEXT,
+      criticalLogIds TEXT,
+      configs TEXT,
       FOREIGN KEY (seasonId) REFERENCES seasons(id)
     )
   ''';
